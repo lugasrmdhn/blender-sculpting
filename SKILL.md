@@ -11,6 +11,17 @@ metadata:
 
 The execution model is in `blender-core`. The handoff goes to `blender-retopology-uv` → `blender-texture-baking`.
 
+## House adaptation — how lugas works
+
+- Execute first, then report briefly in casual Indonesian. Never gate in-scope reversible work behind confirmation; ask only when an external fact is missing or a choice is consequential.
+- Anti-lalai: a deliverable is done only after the FINAL artifact itself is verified (opened / rendered / re-imported / measured). A log line or a sub-process claim is not evidence.
+- One task to completion before switching topics. Hand deliverables over by path in the report.
+- Never invent versions, prices, file paths or platform rules: check live, or state plainly that it's unverified.
+- Pick and combine whichever installed skills are optimal for the task without asking per skill; name the skills used in the report.
+- VM reality: Blender is NOT installed on this VM yet (lugas plans to rent a GPU). Treat local Blender execution as unavailable: prepare scripts/specs that are ready to run on the external/GPU machine, validate everything that can be validated without Blender, and state plainly what still needs a real Blender run. Scratch and render output go under `~/workspace`, never `/tmp` (512 MB tmpfs). One render at a time (1.5 shared CPU, 6 GB RAM, no GPU).
+- PATEN: lugas's project rule files override this skill on conflict. Flag the conflict to lugas instead of silently following the skill.
+- Headless sculpt ops count only after checking the result's dimensions/tri counts and a review shot — voxel remesh can silently eat thin parts, so compare bounding boxes before and after.
+
 ## Agents: what you can and can't do
 - **Sculpt Mode operators crash Blender in background mode** (`-b`), including `mesh_filter`. Never enter Sculpt Mode headless.
 - Headless or MCP: use `scripts/sculpt_ops.py` for object-level ops: `remesh=SIZE`, `symmetrize=+X`, `multires=N`, `inflate=D`, `detail=STR,SCALE`, `smooth=N`, `apply`. Combine these with Geometry Nodes (`blender-geometry-nodes`: SDF grid booleans/fillets, noise displacement) and shape modeling for procedural organic forms.
@@ -48,7 +59,7 @@ The execution model is in `blender-core`. The handoff goes to `blender-retopolog
 [references/forms-and-bake-sources.md](references/forms-and-bake-sources.md): human proportions in meters and heads, form order (primary → tertiary), hard-surface sculpting (trim gestures, mask extract, face sets, mesh filters), multires rebuild/reshape, and preparing a high-poly bake source (density, cage, naming, exploding). Load it before character, creature or bake-source work.
 
 ## Gotchas
-- `voxel_remesh` destroys UVs, vertex groups (unless preserve attributes) and multires levels. Do it before UVs/rigging.
+- `voxel_remesh` destroys UVs, vertex groups (unless preserve attributes) and multires levels. Do it before UVs/rigging. It can also swallow thin parts (fingers, ears, cloth edges): compare `ob.dimensions` and tri count before/after every remesh, and look at a review shot before continuing.
 - Multires + topology changes don't mix: never edit the base topology after subdividing (apply the base or rebuild).
 - `symmetrize` on a non-centered object mirrors across the **object's local axis**. Center the origin on the symmetry plane first.
 - Sculpting on shape keys: enable `use_shape_key_edit_mode` and sculpt on the active key (facial work, `blender-facial-shapekeys`).
